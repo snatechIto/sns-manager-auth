@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>SNS Manager - 認証コード</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 640px; margin: 48px auto; padding: 0 16px; color: #222; }
+  h1 { font-size: 20px; }
+  #code { font-family: ui-monospace, monospace; font-size: 18px; word-break: break-all; background: #f3f3f3; padding: 16px; border-radius: 8px; }
+  button { margin-top: 12px; font-size: 16px; padding: 10px 20px; cursor: pointer; }
+  .err { color: #b00020; }
+  .note { color: #666; font-size: 14px; margin-top: 24px; }
+</style>
+</head>
+<body>
+<h1>認証コード</h1>
+<div id="result"></div>
+<p class="note">このコードは1時間で切れます。コピーしたら、すぐにツールに貼り付けてください。<br>
+このページはコードをどこにも送信しません（画面に表示するだけです）。</p>
+<script>
+  // URLの ?code=... を読んで表示するだけ。外部への送信・保存はしない。
+  const p = new URLSearchParams(location.search);
+  // Metaは末尾に "#_" を付けることがあるので取り除く
+  const code = (p.get("code") || "").replace(/#_$/, "");
+  const err = p.get("error_description") || p.get("error_message") || p.get("error");
+  const state = p.get("state") || "";
+  const r = document.getElementById("result");
+  if (code) {
+    r.innerHTML = '<div id="code"></div><button id="copy">コピー</button>' +
+      (state ? '<p>state: <span id="state"></span></p>' : '');
+    document.getElementById("code").textContent = code;
+    if (state) document.getElementById("state").textContent = state;
+    document.getElementById("copy").onclick = async () => {
+      await navigator.clipboard.writeText(code);
+      document.getElementById("copy").textContent = "コピーしました";
+    };
+    // アドレスバーと履歴からコードを消す
+    history.replaceState(null, "", location.pathname);
+  } else if (err) {
+    r.innerHTML = '<p class="err"></p>';
+    r.querySelector(".err").textContent = "許可されませんでした： " + err;
+  } else {
+    r.innerHTML = "<p>コードがありません。ツールが表示した許可用URLから開き直してください。</p>";
+  }
+</script>
+</body>
+</html>
